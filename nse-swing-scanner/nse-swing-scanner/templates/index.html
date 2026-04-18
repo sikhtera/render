@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSE Swing Scanner — Sahil Rohmetra Strategy</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a0c10;
+  --bg-card: #0f1318;
+  --bg-elevated: #151a22;
+  --bg-panel: #1a2030;
+  --border: #1e2a3a;
+  --border-bright: #2a3d55;
+  --text-primary: #e8f0fc;
+  --text-secondary: #7a90b0;
+  --text-muted: #3d5070;
+  --accent-green: #00e676;
+  --accent-green-dim: #00e67622;
+  --accent-red: #ff4444;
+  --accent-red-dim: #ff444422;
+  --accent-gold: #ffc947;
+  --accent-gold-dim: #ffc94722;
+  --accent-blue: #4fc3f7;
+  --accent-blue-dim: #4fc3f715;
+  --accent-purple: #b39ddb;
+  --strong-buy: #00e676;
+  --buy: #69f0ae;
+  --watch: #ffc947;
+  --tag-fno: #4fc3f7;
+  --tag-mid: #b39ddb;
+  --tag-small: #ff8a65;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid noise texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79,195,247,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,195,247,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Header ──────────────────────────────────── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,12,16,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+}
+
+.header-inner {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  gap: 1.5rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em; }
+.logo-sub  { font-size: 0.65rem; color: var(--text-secondary); font-family: 'Space Mono', monospace; letter-spacing: 0.08em; }
+
+.header-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--accent-blue);
+  background: var(--accent-blue-dim);
+  border: 1px solid rgba(79,195,247,0.2);
+  padding: 2px 10px;
+  border-radius: 100px;
+  letter-spacing: 0.1em;
+}
+
+.market-ticker {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+}
+
+.ticker-item { display: flex; flex-direction: column; align-items: flex-end; }
+.ticker-name { color: var(--text-muted); font-size: 0.6rem; }
+.ticker-val  { color: var(--text-primary); font-weight: 700; }
+.ticker-chg.pos { color: var(--accent-green); }
+.ticker-chg.neg { color: var(--accent-red); }
+
+/* ── Main Layout ─────────────────────────────── */
+.main {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Strategy Explainer ──────────────────────── */
+.strategy-banner {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-green);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.strategy-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--accent-green);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.strategy-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.rule-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+
+.rule-pill .pill-icon { color: var(--accent-green); margin-right: 4px; }
+
+/* ── Controls ────────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.category-group {
+  display: flex;
+  gap: 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.cat-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.cat-btn.active.fno     { background: rgba(79,195,247,0.15); color: var(--tag-fno); border: 1px solid rgba(79,195,247,0.3); }
+.cat-btn.active.midcap  { background: rgba(179,157,219,0.15); color: var(--tag-mid); border: 1px solid rgba(179,157,219,0.3); }
+.cat-btn.active.smallcap{ background: rgba(255,138,101,0.15); color: var(--tag-small); border: 1px solid rgba(255,138,101,0.3); }
+.cat-btn:hover:not(.active) { color: var(--text-primary); background: var(--bg-elevated); }
+
+.scan-btn {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 10px 28px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #00e676, #00bcd4);
+  color: #000;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,230,118,0.3); }
+.scan-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-select:focus { border-color: var(--accent-blue); }
+
+.results-count {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.results-count span { color: var(--accent-green); font-weight: 700; }
+
+/* ── Progress Bar ────────────────────────────── */
+#progress-section {
+  display: none;
+  margin-bottom: 1.5rem;
+}
+
+.progress-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.progress-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--accent-blue);
+}
+
+.progress-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.progress-bar-track {
+  height: 4px;
+  background: var(--bg-elevated);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+  border-radius: 100px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+/* ── Stock Cards Grid ────────────────────────── */
+#results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+  gap: 1rem;
+}
+
+.stock-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: all 0.25s;
+  cursor: pointer;
+  position: relative;
+}
+
+.stock-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.stock-card.strong::before { background: linear-gradient(90deg, var(--strong-buy), transparent); }
+.stock-card.buy::before    { background: linear-gradient(90deg, var(--buy), transparent); }
+.stock-card.watch::before  { background: linear-gradient(90deg, var(--watch), transparent); }
+
+.stock-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+/* Card Header */
+.card-header {
+  padding: 1rem 1.25rem 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.card-symbol {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.card-badges {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 100px;
+  letter-spacing: 0.08em;
+}
+
+.badge.signal-strong { background: rgba(0,230,118,0.15); color: var(--strong-buy); border: 1px solid rgba(0,230,118,0.3); }
+.badge.signal-buy    { background: rgba(105,240,174,0.15); color: var(--buy); border: 1px solid rgba(105,240,174,0.3); }
+.badge.signal-watch  { background: rgba(255,201,71,0.15); color: var(--watch); border: 1px solid rgba(255,201,71,0.3); }
+.badge.cat-fno     { background: rgba(79,195,247,0.1); color: var(--tag-fno); border: 1px solid rgba(79,195,247,0.2); }
+.badge.cat-midcap  { background: rgba(179,157,219,0.1); color: var(--tag-mid); border: 1px solid rgba(179,157,219,0.2); }
+.badge.cat-smallcap{ background: rgba(255,138,101,0.1); color: var(--tag-small); border: 1px solid rgba(255,138,101,0.2); }
+
+/* Price block */
+.price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.price-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.price-chg {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.price-chg.pos { color: var(--accent-green); }
+.price-chg.neg { color: var(--accent-red); }
+
+/* Score bar */
+.score-section {
+  padding: 0 1.25rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.score-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.score-dots {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.score-dot {
+  flex: 1;
+  height: 4px;
+  border-radius: 100px;
+  background: var(--bg-elevated);
+  transition: background 0.3s;
+}
+
+.score-dot.filled.strong { background: var(--strong-buy); }
+.score-dot.filled.buy    { background: var(--buy); }
+.score-dot.filled.watch  { background: var(--watch); }
+
+.score-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Metrics grid */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.metric-cell {
+  background: var(--bg-card);
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metric-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.metric-val.green { color: var(--accent-green); }
+.metric-val.red   { color: var(--accent-red); }
+.metric-val.gold  { color: var(--accent-gold); }
+.metric-val.blue  { color: var(--accent-blue); }
+
+/* Trade Setup */
+.trade-setup {
+  padding: 0.75rem 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.setup-item { display: flex; flex-direction: column; gap: 2px; }
+.setup-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.setup-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.setup-val.entry { color: var(--accent-blue); }
+.setup-val.sl    { color: var(--accent-red); }
+.setup-val.tp    { color: var(--accent-green); }
+
+.rr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 100px;
+  background: var(--accent-gold-dim);
+  color: var(--accent-gold);
+  border: 1px solid rgba(255,201,71,0.3);
+  margin-top: 4px;
+  width: fit-content;
+}
+
+/* Conditions */
+.conditions-section {
+  padding: 0 1.25rem 1rem;
+  display: none;
+}
+
+.conditions-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+}
+
+.conditions-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.toggle-arrow {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+
+.conditions-section.open { display: block; }
+.conditions-section.open + .conditions-toggle .toggle-arrow { transform: rotate(180deg); }
+
+.condition-item {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  padding: 4px 0;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 6px;
+}
+
+.condition-item:last-child { border-bottom: none; }
+.condition-item.failed { color: var(--text-muted); }
+
+/* ── Empty State ─────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 5rem 2rem;
+  color: var(--text-muted);
+}
+
+.empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+.empty-title { font-size: 1.1rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.5rem; }
+.empty-sub { font-size: 0.8rem; font-family: 'Space Mono', monospace; }
+
+/* ── Stats Summary Bar ───────────────────────── */
+.stats-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.stat-label { font-size: 0.6rem; font-family: 'Space Mono', monospace; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.stat-val   { font-size: 1.3rem; font-weight: 800; }
+.stat-val.green  { color: var(--accent-green); }
+.stat-val.gold   { color: var(--accent-gold); }
+.stat-val.blue   { color: var(--accent-blue); }
+.stat-val.purple { color: var(--accent-purple); }
+
+/* ── Disclaimer ──────────────────────────────── */
+.disclaimer {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-gold);
+  border-radius: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.disclaimer strong { color: var(--accent-gold); }
+
+/* ── Animations ──────────────────────────────── */
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+@keyframes slideIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+.scanning-pulse { animation: pulse 1.5s ease infinite; }
+.card-enter { animation: slideIn 0.3s ease forwards; }
+
+/* ── Responsive ──────────────────────────────── */
+@media (max-width: 900px) {
+  #results-grid { grid-template-columns: 1fr; }
+  .market-ticker { display: none; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📈</div>
+      <div>
+        <div class="logo-text">NSE Swing Scanner</div>
+        <div class="logo-sub">SAHIL ROHMETRA STRATEGY ENGINE</div>
+      </div>
+    </div>
+    <div class="header-badge">SEBI RESEARCH ANALYST METHODOLOGY</div>
+    <div class="market-ticker" id="market-ticker">
+      <div class="ticker-item">
+        <span class="ticker-name">NIFTY 50</span>
+        <span class="ticker-val" id="nifty-val">—</span>
+        <span class="ticker-chg" id="nifty-chg">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-name">BANK NIFTY</span>
+        <span class="ticker-val" id="bnifty-val">—</span>
+        <span class="ticker-chg" id="bnifty-chg">—</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Main ── -->
+<div class="main">
+
+  <!-- Strategy Banner -->
+  <div class="strategy-banner">
+    <div>
+      <div class="strategy-title">⚡ Sahil Rohmetra Swing Strategy</div>
+      <div style="font-size:0.72rem;color:var(--text-secondary);max-width:280px;">
+        Trend-following with EMA structure + RSI momentum + Volume confirmation
+      </div>
+    </div>
+    <div class="strategy-rules">
+      <span class="rule-pill"><span class="pill-icon">▲</span>EMA 20 > 50 > 200 Stack</span>
+      <span class="rule-pill"><span class="pill-icon">▲</span>RSI 40–65 Momentum Zone</span>
+      <span class="rule-pill"><span class="pill-icon">▲</span>Pullback to 20 EMA (≤3%)</span>
+      <span class="rule-pill"><span class="pill-icon">▲</span>MACD Histogram Turning Up</span>
+      <span class="rule-pill"><span class="pill-icon">▲</span>Volume ≥ 1.2x 20-Day Avg</span>
+      <span class="rule-pill"><span class="pill-icon">▲</span>Min R:R 1.2:1</span>
+      <span class="rule-pill"><span class="pill-icon">▲</span>SL = Swing Low / Below 20 EMA</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="category-group">
+      <button class="cat-btn active fno" data-cat="FNO" onclick="toggleCat(this)">F&O</button>
+      <button class="cat-btn active midcap" data-cat="MIDCAP" onclick="toggleCat(this)">MIDCAP</button>
+      <button class="cat-btn active smallcap" data-cat="SMALLCAP" onclick="toggleCat(this)">SMALLCAP</button>
+    </div>
+
+    <button class="scan-btn" id="scan-btn" onclick="startScan()">
+      🔍 SCAN NOW
+    </button>
+
+    <div class="filter-bar">
+      <select class="filter-select" id="signal-filter" onchange="applyFilters()">
+        <option value="ALL">All Signals</option>
+        <option value="STRONG BUY">Strong Buy</option>
+        <option value="BUY">Buy</option>
+        <option value="WATCH">Watch</option>
+      </select>
+      <select class="filter-select" id="cat-filter" onchange="applyFilters()">
+        <option value="ALL">All Categories</option>
+        <option value="FNO">F&O Stocks</option>
+        <option value="MIDCAP">Midcap</option>
+        <option value="SMALLCAP">Smallcap</option>
+      </select>
+      <span class="results-count">
+        Showing <span id="count-shown">0</span> stocks
+        <span id="last-update" style="color:var(--text-muted);margin-left:0.5rem;"></span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div id="progress-section">
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-label scanning-pulse" id="progress-label">🔄 Scanning NSE stocks...</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar" id="stats-bar" style="display:none">
+    <div class="stat-card">
+      <span class="stat-label">STRONG BUY</span>
+      <span class="stat-val green" id="stat-strong">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">BUY</span>
+      <span class="stat-val blue" id="stat-buy">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">WATCH</span>
+      <span class="stat-val gold" id="stat-watch">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">BEST R:R</span>
+      <span class="stat-val green" id="stat-rr">—</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">TOTAL SCANNED</span>
+      <span class="stat-val purple" id="stat-total">0</span>
+    </div>
+  </div>
+
+  <!-- Results Grid -->
+  <div id="results-grid">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">📡</div>
+      <div class="empty-title">Ready to Scan</div>
+      <div class="empty-sub">Select categories and click SCAN NOW<br>to find swing trading setups</div>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer">
+    <strong>⚠️ DISCLAIMER:</strong> This tool is for <strong>educational purposes only</strong> based on Sahil Rohmetra's publicly taught swing trading methodology.
+    All signals are generated algorithmically using technical analysis. This is NOT financial advice.
+    Past performance does not guarantee future results. Always conduct your own due diligence before entering any trade.
+    Use proper position sizing and risk management. The creator is not responsible for any trading losses.
+    Data sourced from Yahoo Finance — may have delays. Always verify with your broker before executing trades.
+  </div>
+
+</div>
+
+<script>
+// ── State ──
+let allResults = [];
+let pollInterval = null;
+let activeCats = new Set(['FNO', 'MIDCAP', 'SMALLCAP']);
+
+// ── Category Toggle ──
+function toggleCat(btn) {
+  const cat = btn.dataset.cat;
+  if (activeCats.has(cat)) {
+    if (activeCats.size === 1) return; // Keep at least one
+    activeCats.delete(cat);
+    btn.classList.remove('active');
+  } else {
+    activeCats.add(cat);
+    btn.classList.add('active');
+  }
+}
+
+// ── Start Scan ──
+async function startScan() {
+  const btn = document.getElementById('scan-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ SCANNING...';
+
+  document.getElementById('progress-section').style.display = 'block';
+  document.getElementById('stats-bar').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('results-grid').innerHTML = '';
+
+  allResults = [];
+
+  try {
+    await fetch('/api/scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ categories: [...activeCats] })
+    });
+
+    pollInterval = setInterval(pollStatus, 1500);
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = '🔍 SCAN NOW';
+    alert('Error starting scan. Make sure the server is running.');
+  }
+}
+
+// ── Poll Status ──
+async function pollStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+
+    document.getElementById('progress-fill').style.width = data.pct + '%';
+    document.getElementById('progress-pct').textContent = data.pct + '%';
+    document.getElementById('progress-label').textContent =
+      `🔄 Scanning ${data.progress} / ${data.total} stocks... (${data.results_count} matches found)`;
+
+    if (data.status === 'done') {
+      clearInterval(pollInterval);
+      await loadResults();
+
+      document.getElementById('progress-section').style.display = 'none';
+      const btn = document.getElementById('scan-btn');
+      btn.disabled = false;
+      btn.textContent = '🔍 SCAN NOW';
+
+      if (data.last_updated) {
+        document.getElementById('last-update').textContent = `Updated: ${data.last_updated}`;
+      }
+    }
+  } catch(e) {
+    console.error('Poll error:', e);
+  }
+}
+
+// ── Load & Render Results ──
+async function loadResults() {
+  const res = await fetch('/api/results');
+  const data = await res.json();
+  allResults = data.results;
+  renderResults(allResults);
+}
+
+function applyFilters() {
+  const sig = document.getElementById('signal-filter').value;
+  const cat = document.getElementById('cat-filter').value;
+
+  let filtered = allResults;
+  if (sig !== 'ALL') filtered = filtered.filter(r => r.signal === sig);
+  if (cat !== 'ALL') filtered = filtered.filter(r => r.category === cat);
+
+  renderResults(filtered);
+}
+
+function renderResults(results) {
+  const grid = document.getElementById('results-grid');
+
+  // Stats
+  const strong = results.filter(r => r.signal === 'STRONG BUY').length;
+  const buy    = results.filter(r => r.signal === 'BUY').length;
+  const watch  = results.filter(r => r.signal === 'WATCH').length;
+  const bestRR = results.length ? Math.max(...results.map(r => r.rr_ratio)).toFixed(2) : '—';
+
+  document.getElementById('stat-strong').textContent = strong;
+  document.getElementById('stat-buy').textContent = buy;
+  document.getElementById('stat-watch').textContent = watch;
+  document.getElementById('stat-rr').textContent = bestRR;
+  document.getElementById('stat-total').textContent = document.getElementById('progress-section').style.display === 'none'
+    ? results.length : '...';
+
+  document.getElementById('count-shown').textContent = results.length;
+  document.getElementById('stats-bar').style.display = results.length ? 'flex' : 'none';
+
+  if (!results.length) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No stocks match current filters</div>
+        <div class="empty-sub">Try broadening the signal or category filter</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = results.map((s, i) => buildCard(s, i)).join('');
+}
+
+function buildCard(s, i) {
+  const sigClass = s.signal === 'STRONG BUY' ? 'strong' : s.signal === 'BUY' ? 'buy' : 'watch';
+  const sigBadge = sigClass === 'strong' ? 'signal-strong' : sigClass === 'buy' ? 'signal-buy' : 'signal-watch';
+  const catBadge = s.category === 'FNO' ? 'cat-fno' : s.category === 'MIDCAP' ? 'cat-midcap' : 'cat-smallcap';
+  const chgCls   = s.chg_1d >= 0 ? 'pos' : 'neg';
+  const chgSign  = s.chg_1d >= 0 ? '+' : '';
+
+  const dots = Array.from({length: 7}, (_, j) =>
+    `<div class="score-dot ${j < s.score ? 'filled ' + sigClass : ''}"></div>`
+  ).join('');
+
+  const conditions = s.conditions.map(c =>
+    `<div class="condition-item ${c.passed ? '' : 'failed'}">${c.text}</div>`
+  ).join('');
+
+  const rsiColor = s.rsi > 60 ? 'gold' : s.rsi < 45 ? 'blue' : 'green';
+  const volColor = s.vol_ratio >= 1.5 ? 'green' : s.vol_ratio >= 1.2 ? 'blue' : 'red';
+
+  return `
+  <div class="stock-card ${sigClass} card-enter" style="animation-delay:${i * 0.05}s" onclick="toggleConditions(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-symbol">${s.symbol}</div>
+        <div class="price-block" style="margin-top:4px">
+          <span class="price-val">₹${s.ltp.toLocaleString('en-IN')}</span>
+          <span class="price-chg ${chgCls}">${chgSign}${s.chg_1d}%</span>
+        </div>
+      </div>
+      <div class="card-badges">
+        <span class="badge ${sigBadge}">${s.signal}</span>
+        <span class="badge ${catBadge}">${s.category}</span>
+      </div>
+    </div>
+
+    <div class="score-section">
+      <span class="score-label">SIGNAL STRENGTH</span>
+      <div class="score-dots">${dots}</div>
+      <span class="score-val">${s.score}/${s.score_max}</span>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-cell">
+        <span class="metric-label">RSI(14)</span>
+        <span class="metric-val ${rsiColor}">${s.rsi}</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">EMA20</span>
+        <span class="metric-val blue">₹${s.ema20.toLocaleString('en-IN')}</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">VOL RATIO</span>
+        <span class="metric-val ${volColor}">${s.vol_ratio}x</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">ATR%</span>
+        <span class="metric-val">${s.atr_pct}%</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">MACD HIST</span>
+        <span class="metric-val ${s.macd_hist > 0 ? 'green' : 'red'}">${s.macd_hist}</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">52W HIGH</span>
+        <span class="metric-val">₹${s.w52_high.toLocaleString('en-IN')}</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">FROM 52W H</span>
+        <span class="metric-val ${s.from_52w_high_pct < 10 ? 'green' : 'gold'}">${s.from_52w_high_pct}%</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">EMA50</span>
+        <span class="metric-val blue">₹${s.ema50.toLocaleString('en-IN')}</span>
+      </div>
+    </div>
+
+    <div class="trade-setup">
+      <div class="setup-item">
+        <span class="setup-label">ENTRY</span>
+        <span class="setup-val entry">₹${s.entry.toLocaleString('en-IN')}</span>
+        <span style="font-family:'Space Mono',monospace;font-size:0.55rem;color:var(--text-muted)">CMP</span>
+      </div>
+      <div class="setup-item">
+        <span class="setup-label">STOP LOSS</span>
+        <span class="setup-val sl">₹${s.stop_loss.toLocaleString('en-IN')}</span>
+        <span style="font-family:'Space Mono',monospace;font-size:0.55rem;color:var(--accent-red)">-${s.risk_pct}%</span>
+      </div>
+      <div class="setup-item">
+        <span class="setup-label">TARGET 1</span>
+        <span class="setup-val tp">₹${s.target_1.toLocaleString('en-IN')}</span>
+        <div class="rr-badge">R:R ${s.rr_ratio}:1</div>
+      </div>
+    </div>
+
+    <div class="conditions-toggle">
+      <span class="conditions-label">📋 ENTRY CONDITIONS (${s.conditions_met}/7 met)</span>
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="conditions-section">
+      ${conditions}
+      <div style="padding-top:0.5rem">
+        <span style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--text-muted)">
+          1W: <span style="color:${s.chg_1w>=0?'var(--accent-green)':'var(--accent-red)'}">
+            ${s.chg_1w>=0?'+':''}${s.chg_1w}%
+          </span> &nbsp;|&nbsp;
+          1M: <span style="color:${s.chg_1m>=0?'var(--accent-green)':'var(--accent-red)'}">
+            ${s.chg_1m>=0?'+':''}${s.chg_1m}%
+          </span> &nbsp;|&nbsp;
+          EMA200: <span style="color:var(--accent-blue)">₹${s.ema200.toLocaleString('en-IN')}</span>
+          &nbsp;|&nbsp;
+          Target2: <span style="color:var(--accent-green)">₹${s.target_2.toLocaleString('en-IN')}</span>
+        </span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleConditions(card) {
+  const section = card.querySelector('.conditions-section');
+  section.classList.toggle('open');
+}
+
+// ── Market Index Ticker ──
+async function fetchIndexData() {
+  try {
+    // Approximate index prices from yfinance
+    const symbols = ['^NSEI', '^NSEBANK'];
+    // Since we can't fetch directly from frontend, show placeholder
+    // These would be fetched via a backend endpoint in production
+  } catch(e) {}
+}
+
+// Auto-start demo hint
+setTimeout(() => {
+  if (!allResults.length) {
+    document.getElementById('scan-btn').style.boxShadow = '0 0 0 3px rgba(0,230,118,0.3)';
+    setTimeout(() => {
+      document.getElementById('scan-btn').style.boxShadow = '';
+    }, 2000);
+  }
+}, 2000);
+</script>
+</body>
+</html>
